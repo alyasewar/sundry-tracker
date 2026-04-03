@@ -1,0 +1,157 @@
+.wall-editor {
+  background: #1A1A2E;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.editor-layout {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.canvas-section {
+  flex-shrink: 0;
+}
+
+.editor-canvas {
+  border-radius: 6px;
+  border: 1px solid #2a2a4e;
+}
+
+.wall-controls {
+  flex: 1;
+  min-width: 160px;
+}
+
+.wall-controls h4 {
+  margin: 0 0 8px 0;
+  color: #666;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.wall-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.wall-item {
+  background: #0d0d1a;
+  border: 1px solid #2a2a4e;
+  border-radius: 6px;
+  padding: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.wall-item:hover {
+  border-color: #3a3a5e;
+}
+
+.wall-item.selected {
+  border-color: #00ff00;
+  background: #0f1520;
+}
+
+.wall-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wall-color {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.wall-name {
+  flex: 1;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.wall-height {
+  color: #666;
+  font-size: 10px;
+}
+
+.remove-btn {
+  background: transparent;
+  border: none;
+  color: #ff4444;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 4px;
+  line-height: 1;
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
+
+.remove-btn:hover {
+  opacity: 1;
+}
+
+.wall-details {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #2a2a4e;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.wall-details label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #666;
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.wall-details label:first-child {
+  grid-column: 1 / -1;
+}
+
+.wall-details input,
+.wall-details select {
+  width: 100%;
+  background: #1A1A2E;
+  border: 1px solid #2a2a4e;
+  border-radius: 4px;
+  color: #fff;
+  padding: 4px 6px;
+  font-size: 11px;
+}
+
+.wall-details input:focus,
+.wall-details select:focus {
+  outline: none;
+  border-color: #00ff00;
+}
+
+.add-wall-btn {
+  width: 100%;
+  background: transparent;
+  border: 1px dashed #2a2a4e;
+  border-radius: 6px;
+  color: #666;
+  padding: 8px;
+  margin-top: 8px;
+  cursor: pointer;
+  font-size: 11px;
+  transition: all 0.2s;
+}
+
+.add-wall-btn:hover {
+  border-color: #00ff00;
+  color: #00ff00;
+}

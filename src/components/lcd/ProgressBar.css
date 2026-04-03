@@ -1,0 +1,18 @@
+.progress-bar {
+  border-radius: 2px;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+}
+
+.progress-segments {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.progress-segment {
+  border-radius: 1px;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}

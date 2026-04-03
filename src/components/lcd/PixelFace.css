@@ -1,0 +1,12 @@
+.pixel-face {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.pixel-face svg {
+  display: block;
+}
+
+.eye-pixel {
+  transition: opacity 0.1s ease;
+}

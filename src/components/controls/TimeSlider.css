@@ -1,0 +1,89 @@
+.time-slider {
+  padding: 0;
+}
+
+.time-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.current-time {
+  font-size: 20px;
+  font-weight: bold;
+  color: #fff;
+  font-family: 'Courier New', monospace;
+}
+
+.daylight-info {
+  font-size: 10px;
+  color: #666;
+}
+
+.slider-container {
+  position: relative;
+  padding-top: 8px;
+}
+
+.daylight-bar {
+  position: absolute;
+  top: 12px;
+  height: 10px;
+  background: linear-gradient(90deg, #ff9500 0%, #ffcc00 20%, #ffcc00 80%, #ff9500 100%);
+  border-radius: 5px;
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+.time-input {
+  width: 100%;
+  height: 10px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: #2a2a4e;
+  border-radius: 5px;
+  outline: none;
+  cursor: pointer;
+}
+
+.time-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  background: radial-gradient(circle, #ffee00 30%, #ffaa00 100%);
+  border-radius: 50%;
+  cursor: grab;
+  box-shadow: 0 0 12px rgba(255, 200, 0, 0.6);
+  transition: transform 0.1s;
+}
+
+.time-input::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+.time-input::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(0.95);
+}
+
+.time-input::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: radial-gradient(circle, #ffee00 30%, #ffaa00 100%);
+  border-radius: 50%;
+  cursor: grab;
+  border: none;
+  box-shadow: 0 0 12px rgba(255, 200, 0, 0.6);
+}
+
+.time-marks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 9px;
+  color: #555;
+}
