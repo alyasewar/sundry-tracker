@@ -1,5 +1,7 @@
 // Drying model calculations based on environmental factors
 
+const BASE_DRYING_MINUTES = { light: 60, mixed: 120, heavy: 240, delicate: 90 };
+
 /**
  * Calculate drying rate factor based on environmental conditions
  * @param {Object} conditions
@@ -56,14 +58,7 @@ export function calculateDryingRate(conditions) {
  */
 export function estimateDryingTime(fabricType = 'mixed', conditions) {
   // Base drying times in ideal conditions (minutes)
-  const baseTimes = {
-    light: 60,      // Light fabrics (underwear, t-shirts)
-    mixed: 120,     // Mixed everyday clothes
-    heavy: 240,     // Heavy items (jeans, towels)
-    delicate: 90,   // Delicates
-  };
-
-  const baseTime = baseTimes[fabricType] || baseTimes.mixed;
+  const baseTime = BASE_DRYING_MINUTES[fabricType] || BASE_DRYING_MINUTES.mixed;
   const dryingRate = calculateDryingRate(conditions);
 
   return Math.round(baseTime / dryingRate);
@@ -72,12 +67,14 @@ export function estimateDryingTime(fabricType = 'mixed', conditions) {
 /**
  * Calculate current drying progress
  * @param {number} effectiveSunMinutes - Minutes of effective sun exposure
- * @param {number} estimatedTotalTime - Estimated total drying time
+ * @param {string} fabricType - Fabric whose baseline time is used
  * @returns {number} - Progress percentage (0-100)
  */
-export function calculateDryingProgress(effectiveSunMinutes, estimatedTotalTime) {
-  if (estimatedTotalTime <= 0) return 100;
-  return Math.min(100, (effectiveSunMinutes / estimatedTotalTime) * 100);
+export function calculateDryingProgress(effectiveSunMinutes, fabricType = 'mixed') {
+  // Effective minutes already include weather. Using the weather-adjusted
+  // estimate here would apply the multiplier a second time.
+  const baseTime = BASE_DRYING_MINUTES[fabricType] || BASE_DRYING_MINUTES.mixed;
+  return Math.max(0, Math.min(100, (effectiveSunMinutes / baseTime) * 100));
 }
 
 /**
