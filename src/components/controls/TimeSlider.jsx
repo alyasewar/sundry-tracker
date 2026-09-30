@@ -1,55 +1,55 @@
-import './TimeSlider.css';
+import Icon from "../Icon";
+import { formatTime } from "../../utils/sunCalculations";
+import "./TimeSlider.css";
 
-export default function TimeSlider({ 
-  value = 12, 
-  onChange, 
-  sunrise = 6, 
+export default function TimeSlider({
+  value = 12,
+  onChange,
+  sunrise = 6,
   sunset = 18,
-  showDaylight = true,
 }) {
-  const formatTime = (hour) => {
-    const h = Math.floor(hour);
-    const m = Math.round((hour - h) * 60);
-    const period = h >= 12 ? 'PM' : 'AM';
-    const displayHour = h > 12 ? h - 12 : h === 0 ? 12 : h;
-    return `${displayHour}:${m.toString().padStart(2, '0')} ${period}`;
-  };
-
-  const daylightStart = ((sunrise / 24) * 100).toFixed(1);
-  const daylightEnd = ((sunset / 24) * 100).toFixed(1);
-
   return (
     <div className="time-slider">
       <div className="time-header">
-        <span className="current-time">{formatTime(value)}</span>
-        {showDaylight && <span className="daylight-info">
-          Sunrise: {formatTime(sunrise)} | Sunset: {formatTime(sunset)}
-        </span>}
+        <div>
+          <span className="timeline-label">FOLLOW THE SUN</span>
+          <span className="current-time">
+            {formatTime(value)}
+            <small>solar time</small>
+          </span>
+        </div>
+        <div className="daylight-info">
+          <Icon name="sun" size={15} />
+          <span>
+            {formatTime(sunrise)} — {formatTime(sunset)}
+            <small>sunrise to sunset</small>
+          </span>
+        </div>
       </div>
-      
       <div className="slider-container">
-        {showDaylight && <div
+        <div
           className="daylight-bar"
           style={{
-            left: `${daylightStart}%`,
-            width: `${daylightEnd - daylightStart}%`,
+            left: `${(sunrise / 24) * 100}%`,
+            width: `${((sunset - sunrise) / 24) * 100}%`,
           }}
-        />}
+        />
         <input
+          aria-label="Time of day"
           type="range"
           min={0}
           max={24}
           step={0.1}
           value={value}
-          onChange={(e) => onChange?.(parseFloat(e.target.value))}
+          onChange={(event) => onChange(Number(event.target.value))}
           className="time-input"
         />
         <div className="time-marks">
-          <span>12AM</span>
-          <span>6AM</span>
-          <span>12PM</span>
-          <span>6PM</span>
-          <span>12AM</span>
+          <span>00:00</span>
+          <span>06:00</span>
+          <span>12:00</span>
+          <span>18:00</span>
+          <span>24:00</span>
         </div>
       </div>
     </div>

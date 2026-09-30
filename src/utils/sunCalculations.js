@@ -128,7 +128,8 @@ export function getDaylightHours(dayOfYear = 180, latitude = 25) {
  * @returns {string} - Formatted time (HH:MM)
  */
 export function formatTime(hour) {
-  const h = Math.floor(hour);
-  const m = Math.round((hour - h) * 60);
+  const minutes = Math.round(hour * 60);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
   return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
 }

@@ -1,200 +1,123 @@
-.obstacle-panel {
-  background: #1A1A2E;
-  border-radius: 10px;
-  padding: 14px;
-  border: 1px solid #2a2a4e;
-}
-
 .panel-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 12px;
 }
-
 .panel-header h3 {
-  margin: 0;
   font-size: 12px;
-  color: #888;
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  font-weight: 550;
 }
-
-.add-btn {
-  background: transparent;
-  border: 1px solid #3a3a5e;
-  border-radius: 6px;
-  color: #888;
-  padding: 4px 12px;
-  font-size: 11px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.add-btn:hover {
-  border-color: #00ff00;
-  color: #00ff00;
-}
-
-.obstacle-list {
+.add-obstacle {
+  font-size: 10px;
+  color: #90967f;
+  background: none;
+  border: 0;
+  padding: 5px 0;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  gap: 5px;
+  align-items: center;
 }
-
+.obstacle-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
 .obstacle-card {
-  background: #0d0d1a;
-  border: 1px solid #2a2a4e;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  overflow: hidden;
-  transition: all 0.2s;
+  background: #fffef9;
 }
-
-.obstacle-card:hover {
-  border-color: #3a3a5e;
-}
-
-.obstacle-card.expanded {
-  border-color: #4a4a6e;
-}
-
 .obstacle-header {
   display: flex;
+  padding: 12px 10px;
+  gap: 4px;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  cursor: pointer;
 }
-
+.obstacle-expander {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  padding: 0;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
 .obstacle-color {
   width: 14px;
-  height: 14px;
-  border-radius: 4px;
+  height: 18px;
+  border-radius: 3px;
   flex-shrink: 0;
+  opacity: 0.6;
 }
-
 .obstacle-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.obstacle-name {
-  display: block;
-  font-size: 13px;
-  color: #fff;
-  font-weight: 500;
-}
-
-.obstacle-meta {
-  display: block;
-  font-size: 10px;
-  color: #666;
-  margin-top: 2px;
-}
-
-.delete-btn {
-  background: transparent;
-  border: none;
-  color: #ff4444;
-  font-size: 16px;
-  cursor: pointer;
-  padding: 4px 8px;
-  opacity: 0.5;
-  transition: opacity 0.2s;
-}
-
-.delete-btn:hover {
-  opacity: 1;
-}
-
-.obstacle-details {
-  padding: 12px;
-  border-top: 1px solid #2a2a4e;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  background: rgba(26, 26, 46, 0.5);
-}
-
-.detail-row {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.detail-row label {
-  font-size: 10px;
-  color: #666;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.detail-row input[type="text"],
-.detail-row input[type="number"] {
-  background: #1A1A2E;
-  border: 1px solid #2a2a4e;
-  border-radius: 6px;
-  color: #fff;
-  padding: 8px 10px;
-  font-size: 13px;
-  width: 100%;
-}
-
-.detail-row input:focus {
-  outline: none;
-  border-color: #4a9eff;
-}
-
-.direction-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
+  gap: 5px;
 }
-
-.direction-btn {
-  background: #1A1A2E;
-  border: 1px solid #2a2a4e;
-  border-radius: 6px;
-  color: #888;
-  padding: 8px;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.2s;
+.obstacle-info strong {
+  font-size: 11px;
+  font-weight: 550;
 }
-
-.direction-btn:hover {
-  border-color: #4a4a6e;
-  color: #fff;
+.obstacle-info small {
+  font-size: 8px;
+  color: #9b9f8f;
 }
-
-.direction-btn.active {
-  background: #4a9eff;
-  border-color: #4a9eff;
-  color: #fff;
+.expand-mark {
+  margin-left: auto;
+  color: #919785;
+  font-size: 13px;
 }
-
-.color-input {
+.delete-obstacle {
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: none;
+  color: #aaa994;
+  padding: 4px;
+}
+.obstacle-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 15px;
+  border-top: 1px solid var(--line);
+}
+.obstacle-details label {
+  font-size: 9px;
+  color: #869078;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.obstacle-details input,
+.obstacle-details select {
+  min-width: 0;
   width: 100%;
-  height: 36px;
-  border: 1px solid #2a2a4e;
-  border-radius: 6px;
-  background: #1A1A2E;
-  cursor: pointer;
-  padding: 2px;
-}
-
-.color-input::-webkit-color-swatch-wrapper {
-  padding: 2px;
-}
-
-.color-input::-webkit-color-swatch {
+  padding: 6px;
+  border: 1px solid var(--line);
+  background: #fafbf5;
+  color: #58644f;
   border-radius: 4px;
-  border: none;
+  font-size: 10px;
 }
-
-.empty-state {
-  text-align: center;
-  padding: 20px;
-  color: #555;
-  font-size: 12px;
+.obstacle-details input[type="color"] {
+  height: 30px;
+  padding: 3px;
+  cursor: pointer;
+}
+.empty-obstacles {
+  font-size: 11px;
+  color: #939c85;
+  padding: 15px;
+  background: #f1f3e8;
+  border: 1px dashed #d6ddc6;
+  border-radius: 7px;
+  line-height: 1.6;
+}
+@media (max-width: 1050px) {
+  .obstacle-list {
+    grid-template-columns: 1fr;
+  }
 }

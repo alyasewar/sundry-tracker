@@ -95,14 +95,14 @@ export function determineStatus(state) {
     return 'overExposure';
   }
 
-  // No sun currently
-  if (!inDirectSun) {
-    return 'noSun';
-  }
-
   // Drying progress states
   if (dryProgress >= 100) {
     return 'done';
+  }
+
+  // A finished load stays finished even when the sun moves into shade.
+  if (!inDirectSun) {
+    return 'noSun';
   }
 
   if (dryProgress >= 70) {

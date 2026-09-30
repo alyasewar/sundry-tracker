@@ -1,150 +1,163 @@
-import { useState } from 'react';
-import './ObstaclePanel.css';
+import { useState } from "react";
+import Icon from "../Icon";
+import "./ObstaclePanel.css";
 
 const DIRECTIONS = [
-  { value: 0, label: 'North', icon: '↑' },
-  { value: 45, label: 'NE', icon: '↗' },
-  { value: 90, label: 'East', icon: '→' },
-  { value: 135, label: 'SE', icon: '↘' },
-  { value: 180, label: 'South', icon: '↓' },
-  { value: 225, label: 'SW', icon: '↙' },
-  { value: 270, label: 'West', icon: '←' },
-  { value: 315, label: 'NW', icon: '↖' },
+  { value: 0, label: "North" },
+  { value: 45, label: "North east" },
+  { value: 90, label: "East" },
+  { value: 135, label: "South east" },
+  { value: 180, label: "South" },
+  { value: 225, label: "South west" },
+  { value: 270, label: "West" },
+  { value: 315, label: "North west" },
 ];
-
 export default function ObstaclePanel({ obstacles, onChange }) {
-  const [expandedId, setExpandedId] = useState(null);
-
-  const updateObstacle = (id, field, value) => {
-    const updated = obstacles.map(o => 
-      o.id === id ? { ...o, [field]: typeof value === 'string' && !isNaN(value) ? parseFloat(value) : value } : o
+  const [expanded, setExpanded] = useState(null);
+  const update = (id, field, value) =>
+    onChange(
+      obstacles.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item,
+      ),
     );
-    onChange(updated);
+  const add = () => {
+    const id = `obstacle-${Date.now()}`;
+    onChange([
+      ...obstacles,
+      {
+        id,
+        name: "Garden wall",
+        height: 2,
+        distance: 1,
+        direction: 180,
+        width: 3,
+        color: "#b6ad92",
+      },
+    ]);
+    setExpanded(id);
   };
-
-  const removeObstacle = (id) => {
-    onChange(obstacles.filter(o => o.id !== id));
-    if (expandedId === id) setExpandedId(null);
-  };
-
-  const addObstacle = () => {
-    const newObstacle = {
-      id: `obstacle-${Date.now()}`,
-      name: 'New Wall',
-      height: 2.0,
-      distance: 1.0,
-      direction: 0,
-      width: 3,
-      color: '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0'),
-    };
-    onChange([...obstacles, newObstacle]);
-    setExpandedId(newObstacle.id);
-  };
-
   return (
-    <div className="obstacle-panel">
+    <section className="obstacle-panel">
       <div className="panel-header">
-        <h3>Obstacles</h3>
-        <button className="add-btn" onClick={addObstacle}>+ Add</button>
+        <h3>Around your clothesline</h3>
+        <button className="add-obstacle" onClick={add}>
+          <Icon name="plus" size={13} />
+          Add obstacle
+        </button>
       </div>
-
       <div className="obstacle-list">
-        {obstacles.map(obstacle => (
-          <div 
-            key={obstacle.id}
-            className={`obstacle-card ${expandedId === obstacle.id ? 'expanded' : ''}`}
-          >
-            <div 
-              className="obstacle-header"
-              onClick={() => setExpandedId(expandedId === obstacle.id ? null : obstacle.id)}
-            >
-              <div 
-                className="obstacle-color"
-                style={{ backgroundColor: obstacle.color }}
-              />
-              <div className="obstacle-info">
-                <span className="obstacle-name">{obstacle.name}</span>
-                <span className="obstacle-meta">
-                  {obstacle.height}m tall · {obstacle.distance}m away · {DIRECTIONS.find(d => d.value === obstacle.direction)?.label}
-                </span>
-              </div>
-              <button 
-                className="delete-btn"
-                onClick={(e) => { e.stopPropagation(); removeObstacle(obstacle.id); }}
+        {obstacles.map((item) => (
+          <div className="obstacle-card" key={item.id}>
+            <div className="obstacle-header">
+              <button
+                className="obstacle-expander"
+                aria-expanded={expanded === item.id}
+                onClick={() =>
+                  setExpanded(expanded === item.id ? null : item.id)
+                }
               >
-                ×
+                <span
+                  className="obstacle-color"
+                  style={{ background: item.color }}
+                />
+                <span className="obstacle-info">
+                  <strong>{item.name}</strong>
+                  <small>
+                    {item.height} m tall · {item.distance} m away ·{" "}
+                    {
+                      DIRECTIONS.find(
+                        (direction) => direction.value === item.direction,
+                      )?.label
+                    }
+                  </small>
+                </span>
+                <span className="expand-mark">
+                  {expanded === item.id ? "−" : "+"}
+                </span>
+              </button>
+              <button
+                className="delete-obstacle"
+                onClick={() =>
+                  onChange(
+                    obstacles.filter((obstacle) => obstacle.id !== item.id),
+                  )
+                }
+                aria-label={`Remove ${item.name}`}
+              >
+                <Icon name="close" size={13} />
               </button>
             </div>
-
-            {expandedId === obstacle.id && (
+            {expanded === item.id && (
               <div className="obstacle-details">
-                <div className="detail-row">
-                  <label>Name</label>
+                <label>
+                  Name
                   <input
-                    type="text"
-                    value={obstacle.name}
-                    onChange={(e) => updateObstacle(obstacle.id, 'name', e.target.value)}
+                    value={item.name}
+                    onChange={(event) =>
+                      update(item.id, "name", event.target.value)
+                    }
                   />
-                </div>
-
-                <div className="detail-row">
-                  <label>Height (m)</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min="0.1"
-                    value={obstacle.height}
-                    onChange={(e) => updateObstacle(obstacle.id, 'height', e.target.value)}
-                  />
-                </div>
-
-                <div className="detail-row">
-                  <label>Distance (m)</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min="0.1"
-                    value={obstacle.distance}
-                    onChange={(e) => updateObstacle(obstacle.id, 'distance', e.target.value)}
-                  />
-                </div>
-
-                <div className="detail-row direction-row">
-                  <label>Direction from hanger</label>
-                  <div className="direction-grid">
-                    {DIRECTIONS.map(dir => (
-                      <button
-                        key={dir.value}
-                        className={`direction-btn ${obstacle.direction === dir.value ? 'active' : ''}`}
-                        onClick={() => updateObstacle(obstacle.id, 'direction', dir.value)}
-                        title={dir.label}
-                      >
-                        {dir.icon}
-                      </button>
+                </label>
+                {[
+                  { field: "height", label: "Height (m)" },
+                  { field: "distance", label: "Distance (m)" },
+                  { field: "width", label: "Width (m)" },
+                ].map(({ field, label }) => (
+                  <label key={field}>
+                    {label}
+                    <input
+                      type="number"
+                      min=".1"
+                      max="30"
+                      step=".1"
+                      value={item[field]}
+                      onChange={(event) => {
+                        const value = event.target.valueAsNumber;
+                        if (Number.isFinite(value))
+                          update(
+                            item.id,
+                            field,
+                            Math.max(0.1, Math.min(30, value)),
+                          );
+                      }}
+                    />
+                  </label>
+                ))}
+                <label>
+                  Direction
+                  <select
+                    value={item.direction}
+                    onChange={(event) =>
+                      update(item.id, "direction", Number(event.target.value))
+                    }
+                  >
+                    {DIRECTIONS.map((direction) => (
+                      <option key={direction.value} value={direction.value}>
+                        {direction.label}
+                      </option>
                     ))}
-                  </div>
-                </div>
-
-                <div className="detail-row">
-                  <label>Color</label>
+                  </select>
+                </label>
+                <label>
+                  Color
                   <input
                     type="color"
-                    value={obstacle.color}
-                    onChange={(e) => updateObstacle(obstacle.id, 'color', e.target.value)}
-                    className="color-input"
+                    value={item.color}
+                    onChange={(event) =>
+                      update(item.id, "color", event.target.value)
+                    }
                   />
-                </div>
+                </label>
               </div>
             )}
           </div>
         ))}
       </div>
-
-      {obstacles.length === 0 && (
-        <div className="empty-state">
-          No obstacles defined. Add walls or buildings that may block sunlight.
-        </div>
+      {!obstacles.length && (
+        <p className="empty-obstacles">
+          Open sky, all around. Add a wall or building to explore its shade.
+        </p>
       )}
-    </div>
+    </section>
   );
 }

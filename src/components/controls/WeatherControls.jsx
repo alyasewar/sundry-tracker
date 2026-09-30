@@ -1,134 +1,95 @@
-import './WeatherControls.css';
+import Icon from "../Icon";
+import "./WeatherControls.css";
 
-export default function WeatherControls({ 
-  weather, 
-  onChange,
-}) {
-  const handleChange = (field, value) => {
-    onChange?.({ ...weather, [field]: value });
+export default function WeatherControls({ weather, onChange }) {
+  const presets = {
+    Sunny: { temperature: 30, humidity: 40, windSpeed: 1, cloudCover: 5 },
+    Breezy: { temperature: 25, humidity: 45, windSpeed: 3, cloudCover: 20 },
+    Overcast: { temperature: 20, humidity: 80, windSpeed: 0, cloudCover: 90 },
   };
-
   return (
-    <div className="weather-controls">
-      <h3>Weather Conditions</h3>
-      
-      <div className="control-grid">
-        <div className="control-item">
-          <label>
-            <span className="control-icon">🌡️</span>
-            Temperature
-          </label>
-          <div className="control-value">
-            <input
-              type="range"
-              min={10}
-              max={45}
-              value={weather.temperature}
-              onChange={(e) => handleChange('temperature', parseInt(e.target.value))}
-            />
-            <span className="value-display">{weather.temperature}°C</span>
-          </div>
-        </div>
-
-        <div className="control-item">
-          <label>
-            <span className="control-icon">💧</span>
-            Humidity
-          </label>
-          <div className="control-value">
-            <input
-              type="range"
-              min={20}
-              max={100}
-              value={weather.humidity}
-              onChange={(e) => handleChange('humidity', parseInt(e.target.value))}
-            />
-            <span className="value-display">{weather.humidity}%</span>
-          </div>
-        </div>
-
-        <div className="control-item">
-          <label>
-            <span className="control-icon">💨</span>
-            Wind
-          </label>
-          <div className="control-value">
-            <select
-              value={weather.windSpeed}
-              onChange={(e) => handleChange('windSpeed', parseInt(e.target.value))}
-            >
-              <option value={0}>Calm</option>
-              <option value={1}>Light breeze</option>
-              <option value={2}>Moderate</option>
-              <option value={3}>Strong</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="control-item">
-          <label>
-            <span className="control-icon">☁️</span>
-            Cloud Cover
-          </label>
-          <div className="control-value">
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={weather.cloudCover}
-              onChange={(e) => handleChange('cloudCover', parseInt(e.target.value))}
-            />
-            <span className="value-display">{weather.cloudCover}%</span>
-          </div>
-        </div>
+    <section className="weather-controls" aria-label="Weather conditions">
+      <div className="weather-heading">
+        <h3>A forecast of your own</h3>
+        <Icon name="sun" size={17} />
       </div>
-
-      <div className="weather-summary">
-        <div className="summary-item">
-          <span>Drying Conditions:</span>
-          <span className={`condition-badge ${getDryingConditionClass(weather)}`}>
-            {getDryingConditionText(weather)}
+      <div className="weather-presets">
+        {Object.entries(presets).map(([name, values]) => (
+          <button
+            key={name}
+            aria-pressed={Object.entries(values).every(
+              ([key, value]) => weather[key] === value,
+            )}
+            onClick={() => onChange(values)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      {[
+        {
+          key: "temperature",
+          label: "Temperature",
+          icon: "thermometer",
+          min: 10,
+          max: 45,
+          unit: "°C",
+        },
+        {
+          key: "humidity",
+          label: "Humidity",
+          icon: "drop",
+          min: 20,
+          max: 100,
+          unit: "%",
+        },
+        {
+          key: "cloudCover",
+          label: "Cloud cover",
+          icon: "cloud",
+          min: 0,
+          max: 100,
+          unit: "%",
+        },
+      ].map((item) => (
+        <label className="weather-field" key={item.key}>
+          <span>
+            <Icon name={item.icon} size={15} />
+            {item.label}
+            <output>
+              {weather[item.key]}
+              {item.unit}
+            </output>
           </span>
-        </div>
-      </div>
-    </div>
+          <input
+            aria-label={item.label}
+            type="range"
+            min={item.min}
+            max={item.max}
+            value={weather[item.key]}
+            onChange={(event) =>
+              onChange({ ...weather, [item.key]: Number(event.target.value) })
+            }
+          />
+        </label>
+      ))}
+      <label className="wind-field">
+        <span>
+          <Icon name="wind" size={16} />
+          Wind
+        </span>
+        <select
+          value={weather.windSpeed}
+          onChange={(event) =>
+            onChange({ ...weather, windSpeed: Number(event.target.value) })
+          }
+        >
+          <option value={0}>Still air</option>
+          <option value={1}>Light breeze</option>
+          <option value={2}>Moderate breeze</option>
+          <option value={3}>Strong breeze</option>
+        </select>
+      </label>
+    </section>
   );
-}
-
-function getDryingConditionClass(weather) {
-  const score = calculateDryingScore(weather);
-  if (score >= 70) return 'excellent';
-  if (score >= 50) return 'good';
-  if (score >= 30) return 'fair';
-  return 'poor';
-}
-
-function getDryingConditionText(weather) {
-  const score = calculateDryingScore(weather);
-  if (score >= 70) return 'Excellent';
-  if (score >= 50) return 'Good';
-  if (score >= 30) return 'Fair';
-  return 'Poor';
-}
-
-function calculateDryingScore(weather) {
-  let score = 50;
-  
-  // Temperature contribution (optimal around 30°C)
-  if (weather.temperature >= 25 && weather.temperature <= 35) {
-    score += 20;
-  } else if (weather.temperature >= 20 || weather.temperature <= 40) {
-    score += 10;
-  }
-  
-  // Humidity contribution (lower is better)
-  score += (100 - weather.humidity) * 0.2;
-  
-  // Wind contribution
-  score += weather.windSpeed * 10;
-  
-  // Cloud cover (less is better)
-  score -= weather.cloudCover * 0.15;
-  
-  return Math.max(0, Math.min(100, score));
 }
