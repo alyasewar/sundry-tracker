@@ -62,8 +62,6 @@ export default function LCDScreen({
         setFlashOn(prev => !prev);
       }, 500);
       return () => clearInterval(flashInterval);
-    } else {
-      setFlashOn(true);
     }
   }, [config.flash]);
 

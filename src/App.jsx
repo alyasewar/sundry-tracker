@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import LCDScreen from './components/lcd/LCDScreen';
-import SceneView, { DEFAULT_CONFIG, calculateShadowInfo } from './components/simulation/SceneView';
+import SceneView from './components/simulation/SceneView';
+import { DEFAULT_CONFIG, calculateShadowInfo } from './utils/sceneModel';
 import ObstaclePanel from './components/simulation/ObstaclePanel';
 import TimeSlider from './components/controls/TimeSlider';
 import WeatherControls from './components/controls/WeatherControls';
@@ -78,7 +79,7 @@ export default function App() {
     inDirectSun: !inShadow,
   });
 
-  const dryProgress = calculateDryingProgress(effectiveSunMinutes, estimatedDryTime);
+  const dryProgress = calculateDryingProgress(effectiveSunMinutes, 'mixed');
   
   const status = determineStatus({
     dryProgress,
@@ -139,9 +140,9 @@ export default function App() {
     
     if (hourDiff > 0 && hourDiff < 1 && sunPosition.altitude > 0) {
       const minutesDiff = hourDiff * 60;
+      setEffectiveSunMinutes(prev => prev + minutesDiff * dryingRate);
       
       if (!inShadow) {
-        setEffectiveSunMinutes(prev => prev + minutesDiff * dryingRate);
         setTotalSunMinutes(prev => prev + minutesDiff);
       }
     }
@@ -178,7 +179,9 @@ export default function App() {
             <TimeSlider
               value={currentHour}
               onChange={(h) => {
-                prevHourRef.current = currentHour;
+                // Inspecting a time of day must not add drying exposure.
+                setIsSimulating(false);
+                prevHourRef.current = h;
                 setCurrentHour(h);
               }}
               sunrise={sunrise}

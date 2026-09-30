@@ -1,16 +1,60 @@
-# React + Vite
+# SunDry Tracker
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A browser simulator for exploring how sunlight, nearby obstacles, and weather affect a clothes-drying scenario. A canvas scene shows the sun and shadows while an LCD-style panel tracks drying progress and direct sun exposure.
 
-Currently, two official plugins are available:
+## Try it locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Requires Node.js 20.19+ or 22.12+ and npm.
 
-## React Compiler
+```sh
+npm ci
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Open the local URL printed by Vite. To check a production build:
 
-## Expanding the ESLint configuration
+```sh
+npm run build
+npm run preview
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Explore a scenario
+
+1. Set the day of year and start hour, then press **Reset**.
+2. Add or edit obstacles to change shadows around the clothes hanger.
+3. Adjust temperature, humidity, wind, and cloud cover.
+4. Press **Simulate** to advance the clock; **Pause** stops it.
+5. Use the time slider to inspect a different time of day. This pauses simulation without adding exposure. **Reset** clears accumulated progress.
+
+Sound alerts can be turned off. During simulation, three minutes of scenario time pass every 100 milliseconds. Drying progresses more slowly in shade; the sun counter records only direct sunlight.
+
+## What this demonstrates
+
+- React state and simulation controls
+- Canvas rendering of sun position, obstacles, and shadows
+- An environmental drying-rate model and progress display
+- Editable scenarios and synthesized audio alerts
+
+This is a software prototype using an illustrative model. Weather is entered manually; there is no live weather feed or Raspberry Pi connection. The model estimates relative behavior and has not been calibrated against measured laundry drying times. **Est. Time** is the approximate total duration for a fresh load under the current conditions, rather than the time remaining for the current load.
+
+## Project structure
+
+```text
+src/App.jsx                       Simulation state and controls
+src/components/controls/          Time and weather inputs
+src/components/lcd/               LCD display
+src/components/simulation/        Scene and obstacle controls
+src/utils/                        Sun, shadow, and drying calculations
+tests/                            Drying-model regression checks
+```
+
+```sh
+npm run lint
+npm test
+```
+
+## Remaining polish
+
+- Keyboard and screen-reader labels for the weather and obstacle controls
+- Validation of empty numeric inputs
+- A measured calibration dataset if the model is developed further

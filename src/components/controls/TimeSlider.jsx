@@ -22,19 +22,19 @@ export default function TimeSlider({
     <div className="time-slider">
       <div className="time-header">
         <span className="current-time">{formatTime(value)}</span>
-        <span className="daylight-info">
+        {showDaylight && <span className="daylight-info">
           Sunrise: {formatTime(sunrise)} | Sunset: {formatTime(sunset)}
-        </span>
+        </span>}
       </div>
       
       <div className="slider-container">
-        <div 
+        {showDaylight && <div
           className="daylight-bar"
           style={{
             left: `${daylightStart}%`,
             width: `${daylightEnd - daylightStart}%`,
           }}
-        />
+        />}
         <input
           type="range"
           min={0}
