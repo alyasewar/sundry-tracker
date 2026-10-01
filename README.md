@@ -1,8 +1,8 @@
-# SunDry Tracker
+# SunDry
 
-A browser simulator for exploring how sunlight, nearby obstacles, and weather affect a clothes-drying scenario. A canvas scene shows the sun and shadows while an LCD-style panel tracks drying progress and direct sun exposure.
+An interactive laundry-drying simulator with a warm, sunny interface and an illustrated terrace. Explore how sunlight, shade, fabric, and manually set weather affect a drying day.
 
-## Try it locally
+## Run locally
 
 Requires Node.js 20.19+ or 22.12+ and npm.
 
@@ -11,50 +11,49 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. To check a production build:
-
 ```sh
 npm run build
 npm run preview
 ```
 
-## Explore a scenario
+## Explore a drying day
 
-1. Set the day of year and start hour, then press **Reset**.
-2. Add or edit obstacles to change shadows around the clothes hanger.
-3. Adjust temperature, humidity, wind, and cloud cover.
-4. Press **Simulate** to advance the clock; **Pause** stops it.
-5. Use the time slider to inspect a different time of day. This pauses simulation without adding exposure. **Reset** clears accumulated progress.
+1. Choose an **Everyday mix**, **Light cotton**, **Towels & denim**, or **Delicates** load.
+2. Try an **Open terrace** or **With obstacles**. Add, remove, or edit the height, distance, width, direction, and color of nearby obstacles.
+3. Set temperature, humidity, cloud cover, and wind. Sunny, Breezy, and Overcast presets provide quick comparisons.
+4. **Start simulation** advances solar time and accumulates drying progress. **Pause simulation** holds the load.
+5. Scrub the clock to inspect sunlight at another time. Scrubbing pauses simulation without adding drying time.
+6. **Reset** starts a fresh load at the configured start hour. Changing fabric also resets the load.
 
-Sound alerts can be turned off. During simulation, three minutes of scenario time pass every 100 milliseconds. Drying progresses more slowly in shade; the sun counter records only direct sunlight.
+The timeline shows sunrise and sunset for the selected day of year at latitude 25° N. Simulation speeds range from 15 to 60 scenario minutes per real second. It stops one hour after sunset. Progress pauses overnight in this model, while daytime shade still contributes at a reduced rate. The direct-sun counter records only unblocked sunlight.
 
-## What this demonstrates
+Sound alerts are off by default and can be enabled from the laundry card. The **How it works** panel explains the controls and model.
 
-- React state and simulation controls
-- Canvas rendering of sun position, obstacles, and shadows
-- An environmental drying-rate model and progress display
-- Editable scenarios and synthesized audio alerts
+## What the readout means
 
-This is a software prototype using an illustrative model. Weather is entered manually; there is no live weather feed or Raspberry Pi connection. The model estimates relative behavior and has not been calibrated against measured laundry drying times. **Est. Time** is the approximate total duration for a fresh load under the current conditions, rather than the time remaining for the current load.
+The ring shows accumulated drying progress. **Est. remaining** is an estimate using the current weather and shadow state; conditions can change as the sun moves. **Direct sunshine** counts exposure to unblocked sunlight. Completed loads stay ready when they move into shade.
 
-## Project structure
+This is an illustrative software model, not a measured drying forecast. Weather is entered manually. There is no live feed or hardware connection, and the model has not been calibrated against laundry measurements. The terrace illustration reflects day/night and obstacle changes but is not a to-scale site plan. Solar noon is fixed at 12:00.
+
+## Implementation
 
 ```text
-src/App.jsx                       Simulation state and controls
-src/components/controls/          Time and weather inputs
-src/components/lcd/               LCD display
-src/components/simulation/        Scene and obstacle controls
+src/App.jsx                       Simulation state and dashboard
+src/App.css                       Interface design and responsive layout
+src/components/Icon.jsx           Shared vector icons
+src/components/controls/          Weather and timeline controls
+src/components/simulation/        SVG terrace and obstacle editor
 src/utils/                        Sun, shadow, and drying calculations
-tests/                            Drying-model regression checks
+tests/                            Model and time-format regression checks
 ```
+
+Built with React and Vite. The scene uses SVG rather than a continuous canvas-rendering loop. Motion is limited to a slight breeze in the laundry illustration and respects reduced-motion preferences.
 
 ```sh
 npm run lint
 npm test
 ```
 
-## Remaining polish
+The checks cover drying estimates, shade, changing conditions, fabric baselines, completion in shade, and minute rounding. Browser interaction checks cover the timeline, weather presets, fabric selection, adding obstacles, help, and responsive layout.
 
-- Keyboard and screen-reader labels for the weather and obstacle controls
-- Validation of empty numeric inputs
-- A measured calibration dataset if the model is developed further
+A measured calibration dataset would be needed before using the model for real-world timing.
