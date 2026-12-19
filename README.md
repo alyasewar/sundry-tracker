@@ -1,60 +1,56 @@
-# SunDry Tracker
+# Sundry
 
-A browser simulator for exploring how sunlight, nearby obstacles, and weather affect a clothes-drying scenario. A canvas scene shows the sun and shadows while an LCD-style panel tracks drying progress and direct sun exposure.
+**How long will my washing take to dry?** Sundry puts your washing line in a 3D garden: the sun at its real position for your town and time, the shadows of your trees, walls and house, and today's forecast. Then it works out when the load will be dry.
 
-## Try it locally
+![Sundry: a garden with a washing line, the drying time and a moisture curve](docs/screenshot.jpg)
 
-Requires Node.js 20.19+ or 22.12+ and npm.
+## Using it
+
+1. Search your town. The hourly forecast comes from [Open-Meteo](https://open-meteo.com): temperature, humidity, wind, cloud, rain, and the direct and diffuse sunshine.
+2. Say what's on the line, how many, the spin speed and the colour.
+3. In **Garden**, turn the line and add whatever stands near it: trees, walls, fences, a house, a shade sail. Drag them around and size them. The shade you see is the shade the model counts.
+4. Read **Dry by**. The curve shows the water left over time, with the stretches spent in sun, part shade, shade, night and rain. Scrub it, or press play to watch the day go by.
+
+If the forecast can't be reached, or you want to try a what-if, **Weather → Set it myself** takes fixed conditions.
+
+## How it works out the time
+
+Wet cloth dries like any wet surface: water leaves as fast as sunshine and air can carry it away. Every five minutes Sundry:
+
+- **Places the sun** with the NOAA solar position equations, so altitude and azimuth match your town and date.
+- **Checks for shade** by casting rays from points on every garment toward the sun and testing them against the trees (spheres), walls, fences, house and sail (boxes). Each lets a different share of the light through: a tree's canopy about a fifth, a fence about a third, a wall none.
+- **Takes the sunshine** from the forecast's direct and diffuse radiation. In manual mode it uses a clear-sky model reduced for cloud. The direct beam counts by the angle it strikes the face of the cloth, so the line's direction matters.
+- **Computes evaporation** with Penman's equation for a wet surface: the radiation the cloth absorbs (more for dark colours), minus what it radiates to a cold clear sky, plus the drying power of the air. That depends on how far it is from saturated and on the wind at line height, which you set with **Exposure**.
+- **Slows down at the end**: below a critical moisture (higher for thick weaves like denim and towelling) water has to travel out of the fibres, and the rate falls off. This is the familiar "nearly dry for ages" stretch.
+- **Adds rain back** when it falls on uncovered washing.
+
+The load starts with the water a washing machine leaves at that spin speed, from the residual-moisture figures on EU energy labels. It counts as dry when it's within 2% of what cotton holds from the air anyway.
+
+The physics is standard. The garment figures are typical rather than measured, and no laundry was weighed to calibrate it. Treat the answer as a good estimate, not a promise to the minute.
+
+## Run it
+
+Requires Node.js 20.19+ or 22.12+.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. To check a production build:
-
 ```sh
+npm test        # sun position, shade and drying-time checks
 npm run build
-npm run preview
 ```
 
-## Explore a scenario
-
-1. Set the day of year and start hour, then press **Reset**.
-2. Add or edit obstacles to change shadows around the clothes hanger.
-3. Adjust temperature, humidity, wind, and cloud cover.
-4. Press **Simulate** to advance the clock; **Pause** stops it.
-5. Use the time slider to inspect a different time of day. This pauses simulation without adding exposure. **Reset** clears accumulated progress.
-
-Sound alerts can be turned off. During simulation, three minutes of scenario time pass every 100 milliseconds. Drying progresses more slowly in shade; the sun counter records only direct sunlight.
-
-## What this demonstrates
-
-- React state and simulation controls
-- Canvas rendering of sun position, obstacles, and shadows
-- An environmental drying-rate model and progress display
-- Editable scenarios and synthesized audio alerts
-
-This is a software prototype using an illustrative model. Weather is entered manually; there is no live weather feed or Raspberry Pi connection. The model estimates relative behavior and has not been calibrated against measured laundry drying times. **Est. Time** is the approximate total duration for a fresh load under the current conditions, rather than the time remaining for the current load.
-
-## Project structure
+## Layout
 
 ```text
-src/App.jsx                       Simulation state and controls
-src/components/controls/          Time and weather inputs
-src/components/lcd/               LCD display
-src/components/simulation/        Scene and obstacle controls
-src/utils/                        Sun, shadow, and drying calculations
-tests/                            Drying-model regression checks
+src/model/sun.js       Solar position, clear-sky and cloudy-sky radiation
+src/model/shade.js     Ray-cast shade on the garments
+src/model/drying.js    Energy-balance drying simulation, forecast adapter
+src/scene/Yard.js      The three.js garden: sky, light, cloth, obstacles
+src/App.jsx            Interface
+tests/model.test.js    Model checks
 ```
 
-```sh
-npm run lint
-npm test
-```
-
-## Remaining polish
-
-- Keyboard and screen-reader labels for the weather and obstacle controls
-- Validation of empty numeric inputs
-- A measured calibration dataset if the model is developed further
+Built with React, three.js and Vite. Weather and place search by Open-Meteo (CC BY 4.0).
