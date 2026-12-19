@@ -2,16 +2,16 @@
 
 **How long will my washing take to dry?** Sundry puts your washing line in a 3D garden: the sun at its real position for your town and time, the shadows of your trees, walls and house, and today's forecast. Then it works out when the load will be dry.
 
-![Sundry: a garden with a washing line, the drying time and a moisture curve](docs/screenshot.jpg)
+![Sundry: a garden with a washing line, a care label of settings, and the drying time along the bottom](docs/screenshot.jpg)
 
 ## Using it
 
 1. Search your town. The hourly forecast comes from [Open-Meteo](https://open-meteo.com): temperature, humidity, wind, cloud, rain, and the direct and diffuse sunshine.
-2. Say what's on the line, how many, the spin speed and the colour.
-3. In **Garden**, turn the line and add whatever stands near it: trees, walls, fences, a house, a shade sail. Drag them around and size them. The shade you see is the shade the model counts.
-4. Read **Dry by**. The curve shows the water left over time, with the stretches spent in sun, part shade, shade, night and rain. Scrub it, or press play to watch the day go by.
+2. The settings read like a care label. Press any line to change it: what's on the line and how many, the spin speed, the colour, when you hang it out.
+3. Turn the line and add whatever stands near it: trees, walls, fences, a house, a shade sail. Drag them around and size them. The shade you see is the shade the model counts.
+4. Read **Dry by** along the bottom. The curve shows the water left over time, above the stretches spent in sun, part shade, shade, night and rain. Drag it, use the arrow keys, or press play to watch the day go by.
 
-If the forecast can't be reached, or you want to try a what-if, **Weather → Set it myself** takes fixed conditions.
+If the forecast can't be reached, or you want to try a what-if, press the weather line and choose **Set it myself**.
 
 ## How it works out the time
 

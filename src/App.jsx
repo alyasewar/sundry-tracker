@@ -97,7 +97,7 @@ export default function App() {
   // Scene.
   useEffect(() => {
     const yard = new Yard(canvasRef.current, {
-      onSelect: (id) => { setSelected(id); if (id) setPanel('garden'); },
+      onSelect: (id) => { setSelected(id); if (id) setPanel('shade'); },
       onMove: (id, x, z) => setObstacles((list) => list.map((o) => (o.id === id ? { ...o, x, z } : o))),
     });
     yardRef.current = yard;
@@ -199,226 +199,198 @@ export default function App() {
     ? { big: clock(end, offset), small: `${dayLabel(end, offset, now)} · ${span(end - start)} on the line` }
     : { big: 'Not today', small: 'Still damp after 36 hours. Bring it in.' };
 
+  const open = (k) => {
+    setPanel(panel === k ? null : k);
+    requestAnimationFrame(() => document.getElementById(`row-${k}`)?.scrollIntoView({ block: 'nearest' }));
+  };
+  const one = count === 1;
+  const garmentWords = `${count} ${{ tee: one ? 'T-shirt' : 'T-shirts', jeans: one ? 'pair of jeans' : 'pairs of jeans', towel: one ? 'towel' : 'towels', sheet: one ? 'bed sheet' : 'bed sheets' }[garment]}`;
+  const maxCount = garment === 'sheet' ? 2 : 8;
+  const light = atView?.alt > 0 ? (atView.lit > 0.66 ? 'in full sun' : atView.lit > 0.2 ? 'in part shade' : 'in shade') : 'after dark';
+  const viewW = weatherAt(new Date(viewT));
+
   return (
     <div className="app">
       <canvas ref={canvasRef} className="scene" />
 
-      <header className="top">
-        <div className="brand">
-          <span className="mark" aria-hidden />
-          <b>sundry</b>
-          <i>how long will my washing take?</i>
-        </div>
-        <div className="where">
-          <svg viewBox="0 0 16 16" aria-hidden><path d="M8 15s5-4.6 5-8.5A5 5 0 0 0 3 6.5C3 10.4 8 15 8 15Z" /><circle cx="8" cy="6.5" r="1.8" /></svg>
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={`${place.name}, ${place.country}`}
-            aria-label="Search a town or city"
-          />
-          {hits.length > 0 && (
-            <ul className="hits">
-              {hits.map((h) => (
-                <li key={`${h.lat},${h.lon}`}>
-                  <button onClick={() => { setPlace(h); setQuery(''); setHits([]); setHang(null); setView(null); }}>
-                    <b>{h.name}</b> <span>{[h.admin, h.country].filter(Boolean).join(', ')}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </header>
-
-      <section className="card verdict">
-        <p className="eyebrow">{g.label.toLowerCase()} · hung out {clock(start, offset)} {dayLabel(start, offset, now)}</p>
-        <p className="dry-by">{result.doneAt && <small>Dry by</small>}{verdict.big}</p>
-        <p className="sub">{verdict.small}</p>
-        <Curve result={result} start={start} end={end} offset={offset} viewT={viewT} onScrub={(t) => { setPlaying(false); setView(t); }} />
-        <div className="split">
-          <div>
-            <span className="label">Sun did</span>
-            <b>{Math.round(result.sunShare * 100)}%</b>
+      <aside className="label" aria-label="Your washing">
+        <header className="label-head">
+          <h1>sundry</h1>
+          <div className="where">
+            <span>drying in</span>
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={place.name}
+              aria-label="Search a town or city"
+            />
+            {hits.length > 0 && (
+              <ul className="hits">
+                {hits.map((h) => (
+                  <li key={`${h.lat},${h.lon}`}>
+                    <button onClick={() => { setPlace(h); setQuery(''); setHits([]); setHang(null); setView(null); }}>
+                      <b>{h.name}</b> {[h.admin, h.country].filter(Boolean).join(', ')}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-          <div>
-            <span className="label">Air and wind</span>
-            <b>{Math.round(result.airShare * 100)}%</b>
-          </div>
-          <div>
-            <span className="label">In direct sun</span>
-            <b>{span(result.sunMinutes * 60000)}</b>
-          </div>
-        </div>
-        <div className="bar" aria-hidden>
-          <i style={{ width: `${result.sunShare * 100}%` }} />
-        </div>
-        {result.rained && <p className="warn">Rain falls on it in this window. Under cover it would dry by {(() => {
-          const c = simulate({ start: new Date(start), lat: place.lat, lon: place.lon, weatherAt, garment, count, spin, colour, line, obstacles, points, shelter: SHELTER[shelter].v, hours: 36, covered: true });
-          return c.doneAt ? clock(c.doneAt.getTime(), offset) : 'tomorrow';
-        })()}.</p>}
-      </section>
+        </header>
 
-      <aside className="card side">
-        <nav className="tabs">
-          {[['load', 'Load'], ['garden', 'Garden'], ['weather', 'Weather']].map(([k, l]) => (
-            <button key={k} className={panel === k ? 'on' : ''} onClick={() => setPanel(k)}>{l}</button>
-          ))}
-        </nav>
-
-        {panel === 'load' && (
-          <div className="pane">
-            <Field label="What's on the line">
-              <div className="garments">
-                {Object.entries(GARMENTS).map(([k, v]) => (
-                  <button key={k} className={garment === k ? 'on' : ''} onClick={() => { setGarment(k); if (k === 'sheet') setCount(Math.min(count, 2)); }}>
-                    <GarmentIcon kind={k} />
-                    <span>{v.label}</span>
-                  </button>
-                ))}
-              </div>
-            </Field>
-            <Field label="How many" value={count}>
-              <input type="range" min="1" max={garment === 'sheet' ? 2 : 8} value={count} onChange={(e) => setCount(+e.target.value)} />
-            </Field>
-            <Field label="Spin speed" value={spin ? `${spin} rpm` : 'hand wrung'}>
-              <div className="seg">
-                {SPINS.map((s) => (
-                  <button key={s} className={spin === s ? 'on' : ''} onClick={() => setSpin(s)}>{s || 'hand'}</button>
-                ))}
-              </div>
-              <p className="hint">Leaves {Math.round(SPIN[spin] * 100)}% of the fabric's weight in water.</p>
-            </Field>
-            <Field label="Colour">
-              <div className="seg swatches">
-                {[['light', 'Light', '#efe9dd'], ['mid', 'Mid', '#7b9bbb'], ['dark', 'Dark', '#2a344a']].map(([k, l, c]) => (
-                  <button key={k} className={colour === k ? 'on' : ''} onClick={() => setColour(k)}>
-                    <i style={{ background: c }} />{l}
-                  </button>
-                ))}
-              </div>
-            </Field>
-            <Field label="Hang out" value={`${clock(start, offset)} ${dayLabel(start, offset, now)}`}>
-              <div className="seg">
-                {[0, 1, 2].map((d) => (
-                  <button key={d} className={hangDay === d ? 'on' : ''} onClick={() => setHangParts(d, hangMinutes)}>
-                    {d === 0 ? 'Today' : dayLabel(localMidnight(now) + d * DAY + 43200000, offset, now).replace(/^./, (c) => c.toUpperCase())}
-                  </button>
-                ))}
-              </div>
-              <input type="range" min="300" max="1260" step="15" value={hangMinutes} onChange={(e) => setHangParts(hangDay, +e.target.value)} />
-            </Field>
+        <Row id="load" icon="tub" value={garmentWords} panel={panel} open={open}>
+          <Choices value={garment} onPick={(k) => { setGarment(k); if (k === 'sheet') setCount(Math.min(count, 2)); }}
+            options={Object.entries(GARMENTS).map(([k, v]) => [k, v.label])} />
+          <div className="stepper">
+            <button onClick={() => setCount(Math.max(1, count - 1))} disabled={count <= 1} aria-label="One fewer">−</button>
+            <output>{count}</output>
+            <button onClick={() => setCount(Math.min(maxCount, count + 1))} disabled={count >= maxCount} aria-label="One more">+</button>
+            <span>on the line</span>
           </div>
-        )}
+        </Row>
 
-        {panel === 'garden' && (
-          <div className="pane">
-            <Field label="Line direction" value={`${(((line.rot % 180) + 180) % 180)}°`}>
-              <input type="range" min="0" max="180" step="5" value={line.rot} onChange={(e) => setLine({ ...line, rot: +e.target.value })} />
-              <p className="hint">{lineHint(line.rot)}</p>
-            </Field>
-            <Field label="Exposure">
-              <div className="seg">
-                {Object.entries(SHELTER).map(([k, v]) => (
-                  <button key={k} className={shelter === k ? 'on' : ''} onClick={() => setShelter(k)}>{v.label}</button>
-                ))}
-              </div>
-              <p className="hint">How much of the open-field wind reaches the line.</p>
-            </Field>
-            <Field label="Add something that casts shade">
-              <div className="seg wrap">
-                {Object.entries(KINDS).map(([k, v]) => (
-                  <button key={k} onClick={() => addObstacle(k)}>+ {v.label}</button>
-                ))}
-              </div>
-              <p className="hint">Drag things around the garden. Click one to size it.</p>
-            </Field>
-            {sel && (
-              <div className="selected">
-                <div className="sel-head">
-                  <b>{KINDS[sel.type].label}</b>
-                  <button className="ghost" onClick={() => { setObstacles(obstacles.filter((o) => o.id !== sel.id)); setSelected(null); }}>Remove</button>
-                </div>
-                <Field label="Height" value={`${sel.h.toFixed(1)} m`}>
-                  <input type="range" min="0.5" max={sel.type === 'tree' ? 14 : 8} step="0.1" value={sel.h} onChange={(e) => updateSel({ h: +e.target.value })} />
-                </Field>
-                {sel.type === 'tree' ? (
-                  <Field label="Canopy radius" value={`${sel.r.toFixed(1)} m`}>
-                    <input type="range" min="0.5" max="4" step="0.1" value={sel.r} onChange={(e) => updateSel({ r: +e.target.value, h: Math.max(sel.h, +e.target.value * 2 + 0.6) })} />
-                  </Field>
-                ) : (
-                  <>
-                    <Field label="Length" value={`${sel.w.toFixed(1)} m`}>
-                      <input type="range" min="0.5" max="14" step="0.1" value={sel.w} onChange={(e) => updateSel({ w: +e.target.value })} />
-                    </Field>
-                    <Field label="Turn" value={`${sel.rot}°`}>
-                      <input type="range" min="0" max="180" step="5" value={sel.rot} onChange={(e) => updateSel({ rot: +e.target.value })} />
-                    </Field>
-                  </>
+        <Row id="spin" icon="spin" value={spin ? `Spun at ${spin} rpm` : 'Wrung by hand'} panel={panel} open={open}>
+          <Choices value={spin} onPick={setSpin} options={SPINS.map((s) => [s, s || 'By hand'])} />
+          <p className="hint">Leaves {Math.round(SPIN[spin] * 100)}% of the fabric's own weight in water.</p>
+        </Row>
+
+        <Row id="colour" icon="triangle" value={{ light: 'Light colours', mid: 'Mid colours', dark: 'Dark colours' }[colour]} panel={panel} open={open}>
+          <Choices value={colour} onPick={setColour} options={[['light', 'Light'], ['mid', 'Mid'], ['dark', 'Dark']]} />
+          <p className="hint">Dark cloth soaks up more sun, so it dries faster.</p>
+        </Row>
+
+        <Row id="hang" icon="peg" value={`Hung out at ${clock(start, offset)} ${dayLabel(start, offset, now)}`} panel={panel} open={open}>
+          <Choices value={hangDay} onPick={(d) => setHangParts(d, hangMinutes)} options={[0, 1, 2].map((d) => [d,
+            d === 0 ? 'Today' : dayLabel(localMidnight(now) + d * DAY + 43200000, offset, now).replace(/^./, (c) => c.toUpperCase())])} />
+          <Ruler label="Time" value={hangMinutes} shown={clock(start, offset)} min={300} max={1260} step={15} onChange={(v) => setHangParts(hangDay, v)} />
+        </Row>
+
+        <Row id="line" icon="line" value={lineWords(line.rot)} panel={panel} open={open}>
+          <Ruler label="Turn the line" value={(((line.rot % 180) + 180) % 180)} shown={`${(((line.rot % 180) + 180) % 180)}°`} min={0} max={180} step={5} onChange={(v) => setLine({ ...line, rot: v })} />
+          <p className="hint">{lineHint(line.rot)}</p>
+          <p className="ask">How open is it to the wind?</p>
+          <Choices value={shelter} onPick={setShelter} options={Object.entries(SHELTER).map(([k, v]) => [k, v.label])} />
+        </Row>
+
+        <Row id="shade" icon="shade" value={obstacles.length ? `${obstacles.length} thing${obstacles.length > 1 ? 's' : ''} casting shade` : 'Nothing in the way'} panel={panel} open={open}>
+          <ul className="things">
+            {obstacles.map((o) => (
+              <li key={o.id} className={o.id === selected ? 'on' : ''}>
+                <button onClick={() => setSelected(o.id === selected ? null : o.id)} aria-expanded={o.id === selected}>{KINDS[o.type].label}<span>{o.h.toFixed(1)} m tall</span></button>
+                {o.id === selected && sel && (
+                  <div className="thing">
+                    <Ruler label="Height" value={sel.h} shown={`${sel.h.toFixed(1)} m`} min={0.5} max={sel.type === 'tree' ? 14 : 8} step={0.1} onChange={(v) => updateSel({ h: v })} />
+                    {sel.type === 'tree' ? (
+                      <Ruler label="Canopy" value={sel.r} shown={`${sel.r.toFixed(1)} m`} min={0.5} max={4} step={0.1} onChange={(v) => updateSel({ r: v, h: Math.max(sel.h, v * 2 + 0.6) })} />
+                    ) : (
+                      <>
+                        <Ruler label="Length" value={sel.w} shown={`${sel.w.toFixed(1)} m`} min={0.5} max={14} step={0.1} onChange={(v) => updateSel({ w: v })} />
+                        <Ruler label="Turn" value={sel.rot} shown={`${sel.rot}°`} min={0} max={180} step={5} onChange={(v) => updateSel({ rot: v })} />
+                      </>
+                    )}
+                    <button className="link" onClick={() => { setObstacles(obstacles.filter((x) => x.id !== sel.id)); setSelected(null); }}>Take it away</button>
+                  </div>
                 )}
-              </div>
-            )}
-          </div>
-        )}
+              </li>
+            ))}
+          </ul>
+          <p className="ask">Add something</p>
+          <Choices onPick={addObstacle} options={Object.entries(KINDS).map(([k, v]) => [k, v.label])} />
+          <p className="hint">Drag things around the garden to place them.</p>
+        </Row>
 
-        {panel === 'weather' && (
-          <div className="pane">
-            <div className="seg">
-              <button className={mode === 'forecast' ? 'on' : ''} disabled={!forecast} onClick={() => setMode('forecast')}>Forecast</button>
-              <button className={mode === 'manual' ? 'on' : ''} onClick={() => setMode('manual')}>Set it myself</button>
-            </div>
-            {mode === 'forecast' && forecast && (
-              <>
-                <p className="hint">Hourly forecast for {place.name} from Open-Meteo, including measured-style sunshine (direct and diffuse) rather than a guess from cloud cover.</p>
-                <Hours forecast={forecast} start={start} end={end} offset={offset} />
-              </>
-            )}
-            {fcState === 'failed' && <p className="warn">Couldn't reach the forecast. Using your own numbers.</p>}
-            {mode === 'manual' && (
-              <>
-                <Field label="Air temperature" value={`${manual.temp} °C`}>
-                  <input type="range" min="-5" max="45" value={manual.temp} onChange={(e) => setManual({ ...manual, temp: +e.target.value })} />
-                </Field>
-                <Field label="Humidity" value={`${Math.round(manual.rh * 100)}%`}>
-                  <input type="range" min="0.1" max="0.98" step="0.01" value={manual.rh} onChange={(e) => setManual({ ...manual, rh: +e.target.value })} />
-                </Field>
-                <Field label="Wind" value={`${manual.wind} m/s · ${Math.round(manual.wind * 3.6)} km/h`}>
-                  <input type="range" min="0" max="14" step="0.5" value={manual.wind} onChange={(e) => setManual({ ...manual, wind: +e.target.value })} />
-                </Field>
-                <Field label="Cloud" value={`${Math.round(manual.cloud * 100)}%`}>
-                  <input type="range" min="0" max="1" step="0.05" value={manual.cloud} onChange={(e) => setManual({ ...manual, cloud: +e.target.value })} />
-                </Field>
-                <Field label="Rain" value={manual.rain ? `${manual.rain} mm/h` : 'none'}>
-                  <input type="range" min="0" max="6" step="0.2" value={manual.rain} onChange={(e) => setManual({ ...manual, rain: +e.target.value })} />
-                </Field>
-              </>
-            )}
-          </div>
-        )}
+        <Row id="weather" icon="sun" value={`${Math.round(nowW.temp)}°, ${Math.round(nowW.rh * 100)}% humid, ${Math.round(nowW.wind * 3.6)} km/h`} panel={panel} open={open}>
+          <Choices value={mode} onPick={setMode} options={[['forecast', 'Forecast', !forecast], ['manual', 'Set it myself']]} />
+          {fcState === 'failed' && <p className="warn">Couldn't reach the forecast, so these are your own numbers.</p>}
+          {mode === 'forecast' && forecast && <Hours forecast={forecast} start={start} end={end} offset={offset} />}
+          {mode === 'manual' && (
+            <>
+              <Ruler label="Air" value={manual.temp} shown={`${manual.temp} °C`} min={-5} max={45} step={1} onChange={(v) => setManual({ ...manual, temp: v })} />
+              <Ruler label="Humidity" value={manual.rh} shown={`${Math.round(manual.rh * 100)}%`} min={0.1} max={0.98} step={0.01} onChange={(v) => setManual({ ...manual, rh: v })} />
+              <Ruler label="Wind" value={manual.wind} shown={`${Math.round(manual.wind * 3.6)} km/h`} min={0} max={14} step={0.5} onChange={(v) => setManual({ ...manual, wind: v })} />
+              <Ruler label="Cloud" value={manual.cloud} shown={`${Math.round(manual.cloud * 100)}%`} min={0} max={1} step={0.05} onChange={(v) => setManual({ ...manual, cloud: v })} />
+              <Ruler label="Rain" value={manual.rain} shown={manual.rain ? `${manual.rain} mm/h` : 'none'} min={0} max={6} step={0.2} onChange={(v) => setManual({ ...manual, rain: v })} />
+            </>
+          )}
+        </Row>
       </aside>
 
-      <footer className="dock">
+      <section className="strip" aria-label="Drying time">
+        <div className="verdict">
+          <p className="dry-by">{result.doneAt && <small>Dry by</small>}{verdict.big}</p>
+          <p>{verdict.small}</p>
+        </div>
         <button className="play" onClick={() => setPlaying(!playing)} aria-label={playing ? 'Pause' : 'Play the drying'}>
-          {playing ? <svg viewBox="0 0 16 16"><rect x="4" y="3" width="3" height="10" /><rect x="9" y="3" width="3" height="10" /></svg>
-            : <svg viewBox="0 0 16 16"><path d="M5 3l8 5-8 5z" /></svg>}
+          {playing ? <svg viewBox="0 0 16 16"><rect x="3" y="2" width="3.5" height="12" /><rect x="9.5" y="2" width="3.5" height="12" /></svg>
+            : <svg viewBox="0 0 16 16"><path d="M3 1.5l11 6.5-11 6.5z" /></svg>}
         </button>
-        <div className="scrub">
-          <input type="range" min={start} max={end} step={60000} value={viewT} onChange={(e) => { setPlaying(false); setView(+e.target.value); }} aria-label="Time" />
-          <div className="ticks"><span>{clock(start, offset)}</span><span>{clock(end, offset)}</span></div>
+        <Curve result={result} start={start} end={end} offset={offset} viewT={viewT} onScrub={(t) => { setPlaying(false); setView(t); }} />
+        <div className="moment">
+          <p><b>{clock(viewT, offset)}</b> {light}, {Math.round(viewW.temp)}°, {Math.round(viewW.wind * 3.6)} km/h wind. <b>{Math.round(atView?.pct ?? 0)}% dry.</b></p>
+          <p>The sun does {Math.round(result.sunShare * 100)}% of the work, moving air the rest. {span(result.sunMinutes * 60000)} in direct sun.</p>
+          {result.rained && <p className="warn">Rain falls on it. Under cover: {(() => {
+            const c = simulate({ start: new Date(start), lat: place.lat, lon: place.lon, weatherAt, garment, count, spin, colour, line, obstacles, points, shelter: SHELTER[shelter].v, hours: 36, covered: true });
+            return c.doneAt ? `dry by ${clock(c.doneAt.getTime(), offset)} ${dayLabel(c.doneAt.getTime(), offset, now)}` : 'still not dry in 36 hours';
+          })()}.</p>}
         </div>
-        <div className="readout">
-          <b>{clock(viewT, offset)}</b>
-          <span>{Math.round(atView?.pct ?? 0)}% dry · {atView?.alt > 0 ? (atView.lit > 0.66 ? 'in sun' : atView.lit > 0.2 ? 'part shade' : 'in shade') : 'sun down'}</span>
-        </div>
-        <div className="conds">
-          <span><em>{Math.round(nowW.temp)}°</em> air</span>
-          <span><em>{Math.round(nowW.rh * 100)}%</em> humid</span>
-          <span><em>{(nowW.wind * 3.6).toFixed(0)}</em> km/h</span>
-          <span><em>{Math.round(nowW.cloud * 100)}%</em> cloud</span>
-        </div>
-      </footer>
+      </section>
     </div>
   );
+}
+
+function lineWords(rot) {
+  const r = ((rot % 180) + 180) % 180;
+  if (r < 20 || r > 160) return 'Line runs east to west';
+  if (r > 70 && r < 110) return 'Line runs north to south';
+  return 'Line runs on a diagonal';
+}
+
+/** One line of the care label: a symbol and a fact. Press it to change the fact. */
+function Row({ id, icon, value, panel, open, children }) {
+  const on = panel === id;
+  return (
+    <section className={`row${on ? ' on' : ''}`}>
+      <h2>
+        <button onClick={() => open(id)} aria-expanded={on} aria-controls={`row-${id}`}>
+          <CareIcon kind={icon} /><span>{value}</span><i aria-hidden>{on ? 'done' : 'change'}</i>
+        </button>
+      </h2>
+      {on && <div className="row-body" id={`row-${id}`}>{children}</div>}
+    </section>
+  );
+}
+
+function Choices({ options, value, onPick }) {
+  return (
+    <div className="choices">
+      {options.map(([k, label, disabled]) => (
+        <button key={k} disabled={disabled} aria-pressed={value === undefined ? undefined : value === k} onClick={() => onPick(k)}>{label}</button>
+      ))}
+    </div>
+  );
+}
+
+function Ruler({ label, shown, value, onChange, ...range }) {
+  return (
+    <label className="ruler">
+      <span>{label}</span><b>{shown}</b>
+      <input type="range" value={value} {...range} aria-valuetext={String(shown)} onChange={(e) => onChange(+e.target.value)} />
+    </label>
+  );
+}
+
+/** Drawn after the symbols on a real care label. */
+function CareIcon({ kind }) {
+  const d = {
+    tub: 'M2 7l2.5 13h15L22 7M2 7c2 2 3.500 2 5 0s3.500-2 5 0 3.500 2 5 0 3.500-2 5 0',
+    spin: 'M3 3h18v18H3zM12 6.500a5.500 5.500 0 1 0 5.500 5.500M12 6.500l-2.500-2M12 6.500l-2.500 2',
+    triangle: 'M12 3l10 18H2zM8.500 21l6-11',
+    peg: 'M8 2h3v20H8zM13 2h3v20h-3zM8 9h8',
+    line: 'M3 3h18v18H3zM3 6c5 5 13 5 18 0',
+    shade: 'M3 3h18v18H3zM3 10l7-7M3 16L16 3',
+    sun: 'M12 7.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100',
+  }[kind];
+  return <svg viewBox="0 0 24 24" className="care" aria-hidden><path d={d} /></svg>;
 }
 
 function lineHint(rot) {
@@ -428,28 +400,9 @@ function lineHint(rot) {
   return 'Runs on a diagonal: a compromise between morning and midday sun.';
 }
 
-function Field({ label, value, children }) {
-  return (
-    <div className="field">
-      <div className="field-head"><span>{label}</span>{value != null && <b>{value}</b>}</div>
-      {children}
-    </div>
-  );
-}
-
-function GarmentIcon({ kind }) {
-  const d = {
-    tee: 'M9 4l3-2h6l3 2 5 3-3 5-3-2v16H10V10l-3 2-3-5z',
-    jeans: 'M9 3h12l2 24h-6l-2-15-2 15H7z',
-    towel: 'M7 4h16v22H7zM7 21h16',
-    sheet: 'M3 5h24v16H3zM3 9h24',
-  }[kind];
-  return <svg viewBox="0 0 30 30" className="gicon"><path d={d} /></svg>;
-}
-
-/** Moisture left over time, with the sun, shade, night and rain behind it. */
+/** Water left over time. Also the scrubber: drag it or use the arrow keys. */
 function Curve({ result, start, end, offset, viewT, onScrub }) {
-  const W = 320, H = 112, top = 8, bottom = 92;
+  const W = 1000, H = 100, top = 6, bottom = 86;
   const x = (t) => ((t - start) / Math.max(1, end - start)) * W;
   const y = (pct) => top + (pct / 100) * (bottom - top);
   const s = result.series.filter((p) => p.t.getTime() <= end + 1);
@@ -462,50 +415,45 @@ function Curve({ result, start, end, offset, viewT, onScrub }) {
     if (last && last.kind === kind) last.b = s[i + 1].t.getTime();
     else bands.push({ kind, a: p.t.getTime(), b: s[i + 1].t.getTime() });
   }
-  const ticks = [];
-  const stepH = end - start > 10 * 3600000 ? 3 : end - start > 4 * 3600000 ? 1 : 0.5;
+  const NAMES = { sun: 'sun', part: 'part shade', shade: 'shade', night: 'night', rain: 'rain' };
+  const hours = (end - start) / 3600000;
+  const stepH = hours > 20 ? 6 : hours > 10 ? 3 : hours > 4 ? 1 : 0.5;
   const firstTick = Math.ceil((start + offset * 1000) / (stepH * 3600000)) * stepH * 3600000 - offset * 1000;
-  for (let t = firstTick; t < end; t += stepH * 3600000) ticks.push(t);
+  const ticks = [];
+  for (let t = firstTick; t < end; t += stepH * 3600000) if (x(t) > 30 && x(t) < W - 30) ticks.push(t);
   const ref = useRef(null);
+  const clamp = (t) => Math.max(start, Math.min(end, t));
   const scrub = (e) => {
     const r = ref.current.getBoundingClientRect();
-    onScrub(start + Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (end - start));
+    onScrub(clamp(start + ((e.clientX - r.left) / r.width) * (end - start)));
+  };
+  const onKey = (e) => {
+    const d = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 60, PageDown: -60 }[e.key];
+    if (d) { e.preventDefault(); onScrub(clamp(viewT + d * 60000)); }
+    if (e.key === 'Home') { e.preventDefault(); onScrub(start); }
+    if (e.key === 'End') { e.preventDefault(); onScrub(end); }
   };
   return (
-    <div className="curve">
-      <svg ref={ref} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none"
-        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); scrub(e); }}
-        onPointerMove={(e) => { if (e.buttons) scrub(e); }}>
-        <defs>
-          <linearGradient id="wet" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#3f7fb8" stopOpacity="0.28" />
-            <stop offset="1" stopColor="#3f7fb8" stopOpacity="0" />
-          </linearGradient>
-          <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="4" stroke="#7b8794" strokeWidth="1" strokeOpacity="0.35" />
-          </pattern>
-        </defs>
-        {bands.map((b, i) => (
-          <rect key={i} className={`band ${b.kind}`} x={x(b.a)} y={bottom + 4} width={Math.max(0.5, x(b.b) - x(b.a))} height="6" rx="1" />
-        ))}
-        {bands.filter((b) => b.kind === 'shade' || b.kind === 'part').map((b, i) => (
-          <rect key={`h${i}`} x={x(b.a)} y={top} width={x(b.b) - x(b.a)} height={bottom - top} fill="url(#hatch)" />
-        ))}
-        {ticks.map((t) => (
-          <g key={t}>
-            <line x1={x(t)} x2={x(t)} y1={top} y2={bottom} className="grid" />
-          </g>
-        ))}
-        <path d={`${path}L${x(s[s.length - 1].t.getTime())},${top}L0,${top}Z`} fill="url(#wet)" transform={`translate(0,0)`} />
+    <div className="curve" ref={ref} role="slider" tabIndex={0} aria-label="Time on the line"
+      aria-valuemin={start} aria-valuemax={end} aria-valuenow={Math.round(viewT)} aria-valuetext={clock(viewT, offset)}
+      onKeyDown={onKey}
+      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); scrub(e); }}
+      onPointerMove={(e) => { if (e.buttons) scrub(e); }}>
+      <span className="curve-title">water left in the cloth</span>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden>
+        {ticks.map((t) => <line key={t} x1={x(t)} x2={x(t)} y1={top} y2={bottom} className="grid" vectorEffect="non-scaling-stroke" />)}
+        <path d={`${path}L${x(s[s.length - 1].t.getTime())},${bottom}L0,${bottom}Z`} className="water" />
         <path d={path} className="line" vectorEffect="non-scaling-stroke" />
-        <line x1={x(viewT)} x2={x(viewT)} y1={top - 4} y2={bottom + 10} className="cursor" vectorEffect="non-scaling-stroke" />
+        {bands.map((b) => <rect key={b.a} className={`band ${b.kind}`} x={x(b.a)} y={bottom} width={Math.max(0.5, x(b.b) - x(b.a))} height={H - bottom} />)}
       </svg>
-      <div className="curve-axis">
-        {ticks.map((t) => <span key={t} style={{ left: `${(x(t) / W) * 100}%` }}>{clock(t, offset)}</span>)}
+      <div className="band-names" aria-hidden>
+        {bands.filter((b) => x(b.b) - x(b.a) > 90).map((b) => <span key={b.a} className={b.kind} style={{ left: `${x(b.a) / 10}%` }}>{NAMES[b.kind]}</span>)}
       </div>
-      <div className="legend">
-        <span><i className="sun" />sun</span><span><i className="part" />part shade</span><span><i className="shade" />shade</span><span><i className="night" />night</span>{result.rained && <span><i className="rain" />rain</span>}
-        <span className="axis-note">water left ↓</span>
+      <i className="cursor" style={{ left: `${x(viewT) / 10}%` }} aria-hidden />
+      <div className="curve-axis" aria-hidden>
+        <span style={{ left: 0 }} className="first">{clock(start, offset)}</span>
+        {ticks.filter((t) => x(t) > 90 && x(t) < W - 110).map((t) => <span key={t} style={{ left: `${x(t) / 10}%` }}>{clock(t, offset)}</span>)}
+        <span className="last">{clock(end, offset)}</span>
       </div>
     </div>
   );
