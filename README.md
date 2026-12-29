@@ -26,7 +26,7 @@ Wet cloth dries like any wet surface: water leaves as fast as sunshine and air c
 
 The rate for each square metre of cloth is
 
-$$\lambda E = \frac{\Delta\,R_n + \rho c_p\,D/r_a}{\Delta + \gamma}$$
+$$\lambda E = \frac{\Delta R_n + \rho c_p D/r_a}{\Delta + \gamma}$$
 
 where $R_n$ is the radiation the cloth keeps, $D$ is how far the air is from saturated, $r_a$ is how hard it is for wind to carry vapour away, $\Delta$ is the slope of the saturation curve, and $\gamma$ is the psychrometric constant.
 
